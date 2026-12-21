@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #info{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:0 6px}
 .two{display:flex;gap:8px}
-.two .btn{flex:1}
+.two .btn{flex:1 1 0;min-width:0}
 #bar{display:flex;gap:8px;margin-top:8px}
 #bar .btn{text-align:center;min-height:54px;font-size:14px;font-weight:600;flex:1}
 #bar #go{flex:2;background:#2b4a45;border-color:#4d6a62;font-size:16px}
@@ -108,8 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div id="manage">
         <div id="info" class="note"><b id="infoT"></b><span id="infoS"></span></div>
         <div class="two">
-          <button class="btn" id="up"><span class="n"><span>Upgrade</span><i></i></span><span class="d"></span></button>
-          <button class="btn" id="sell"><span class="n"><span>Sell</span><i></i></span><span class="d">Returns 70% of what you spent</span></button>
+          <button class="btn" id="merge"><span class="n"><span>Merge</span><i></i></span><span class="d"></span></button>
         </div>
       </div>
     </div>
@@ -128,7 +127,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- game data ---------- */
 var KEY='gatewatch.v1';
-var COLS=7, ROWS=9, START_COINS=120, START_LIVES=20, MAXL=5;
+var COLS=7, ROWS=9, START_COINS=120, START_LIVES=20, MAXM=8;
 /* the road, as tile corners the enemies walk through */
 var PTS=[[1,-1],[1,1],[5,1],[5,3],[1,3],[1,5],[5,5],[5,7],[3,7],[3,9]];
 var ORDER=['spark','frost','mortar','lance'];
@@ -172,11 +171,10 @@ function place(e){
 }
 
 /* ---------- formulas ---------- */
-function dmgOf(tw){ return T[tw.type].dmg*Math.pow(1.9,tw.l-1); }
+function dmgOf(tw){ return T[tw.type].dmg*Math.pow(1.9,tw.l-1)*(1+0.15*tw.m); }
 function rangeOf(tw){ return T[tw.type].range+0.12*(tw.l-1); }
 function slowOf(tw){ return Math.max(0.25,0.55-0.06*(tw.l-1)); }
 function splashOf(tw){ return 0.95+0.08*(tw.l-1); }
-function upCost(tw){ return Math.round(T[tw.type].cost*0.9*Math.pow(1.75,tw.l-1)); }
 function hpMul(w){ return Math.pow(1.11,w-1)*(1+0.05*(w-1)); }
 function waveKind(w){
   if(w%10===0) return 'boss';
@@ -225,8 +223,8 @@ function newRun(){
      enemies:[],towers:[],shots:[],fx:[],sel:null,over:false};
   grid={};
 }
-function addTower(c,r,type,l,spent){
-  var tw={c:c,r:r,type:type,l:l,cd:0,spent:spent,x:c+0.5,y:r+0.5};
+function addTower(c,r,type,l,spent,m){
+  var tw={c:c,r:r,type:type,l:l,m:m||0,cd:0,spent:spent,x:c+0.5,y:r+0.5};
   G.towers.push(tw); grid[c+','+r]=tw;
   return tw;
 }
@@ -242,7 +240,7 @@ function restore(run){
       if(!t||!T[t.t]) continue;
       if(!(t.c>=0&&t.c<COLS&&t.r>=0&&t.r<ROWS)) continue;
       if(t.c%1!==0||t.r%1!==0||ROAD[t.c+','+t.r]||grid[t.c+','+t.r]) continue;
-      addTower(t.c,t.r,t.t,Math.min(MAXL,Math.max(1,Math.floor(num(t.l,1)))),Math.floor(num(t.s,T[t.t].cost)));
+      addTower(t.c,t.r,t.t,Math.min(MAXM,Math.max(1,Math.floor(num(t.l,1)))),Math.floor(num(t.s,T[t.t].cost)),Math.min(MAXM,Math.floor(num(t.m,0))));
     }
   }
 }
@@ -250,7 +248,7 @@ function restore(run){
 function snapshot(){
   if(G.active||G.over) return;
   SV.run={wave:G.wave,coins:G.coins,lives:G.lives,
-          towers:G.towers.map(function(t){ return {c:t.c,r:t.r,t:t.type,l:t.l,s:t.spent}; })};
+          towers:G.towers.map(function(t){ return {c:t.c,r:t.r,t:t.type,l:t.l,s:t.spent,m:t.m}; })};
   store();
 }
 
@@ -291,7 +289,6 @@ var SFX={
   mortar:function(){ if(!quiet('mortar',180)) tone(150,0.16,'triangle',0.07,0,70); },
   lance:function(){ if(!quiet('lance',160)) tone(520,0.12,'triangle',0.05,0,1040); },
   build:function(){ tone(440,0.09,'triangle',0.09); tone(660,0.13,'triangle',0.09,0.06); },
-  sell:function(){ tone(660,0.09,'triangle',0.08); tone(440,0.13,'triangle',0.08,0.06); },
   deny:function(){ tone(170,0.13,'sine',0.09,0,120); },
   tab:function(){ tone(330,0.05,'sine',0.05); },
   leak:function(){ if(!quiet('leak',200)) tone(220,0.25,'sine',0.1,0,110); },
@@ -306,7 +303,7 @@ function set(el,t){ t=String(t); if(el.textContent!==t) el.textContent=t; }
 function cls(el,c){ if(el.className!==c) el.className=c; }
 var cv=$('cv'), ctx=cv.getContext('2d'), field=$('field'), toastEl=$('toast'),
     overlay=$('overlay'), sheet=$('sheet'), buildEl=$('build'), manageEl=$('manage'), hintEl=$('hint'),
-    goBtn=$('go'), speedBtn=$('speed'), soundBtn=$('sound'), upBtn=$('up'), sellBtn=$('sell');
+    goBtn=$('go'), speedBtn=$('speed'), soundBtn=$('sound'), mergeBtn=$('merge');
 var buildBtns={};
 (function(){
   var i,k,b;
@@ -338,19 +335,32 @@ function build(type){
   addTower(G.sel.c,G.sel.r,type,1,T[type].cost);
   SFX.build(); snapshot();
 }
-function upgrade(){
-  var tw=selTower(); if(!tw||G.over) return;
-  var c=upCost(tw);
-  if(tw.l>=MAXL||G.coins<c){ SFX.deny(); shake(upBtn); return; }
-  G.coins-=c; tw.spent+=c; tw.l++;
-  SFX.build(); snapshot();
+/* merging is the only upgrade: two towers of the same kind and level become one tower
+   that is a level higher, and every merge adds a lasting damage bonus. */
+function partners(tw){
+  if(!tw||tw.l>=MAXM) return [];
+  return G.towers.filter(function(o){ return o!==tw&&o.type===tw.type&&o.l===tw.l; });
 }
-function sell(){
+function mergeWith(tw,o){
+  tw.l++; tw.m=Math.max(tw.m,o.m)+1; tw.spent+=o.spent; tw.cd=0;
+  G.towers.splice(G.towers.indexOf(o),1);
+  delete grid[o.c+','+o.r];
+  line(o.x,o.y,tw.x,tw.y,T[tw.type].col,0.12,0.35);
+  ring(tw.x,tw.y,0.7,T[tw.type].col,0.45);
+  toast(T[tw.type].n+' merged to level '+tw.l);
+  SFX.clear(); snapshot();
+}
+/* the Merge button joins the selected tower with its nearest twin;
+   tapping a glowing twin on the map picks a specific one instead */
+function mergeTap(){
   var tw=selTower(); if(!tw||G.over) return;
-  G.coins+=Math.floor(tw.spent*0.7);
-  G.towers.splice(G.towers.indexOf(tw),1);
-  delete grid[tw.c+','+tw.r];
-  SFX.sell(); snapshot();
+  var p=partners(tw), i, best=null, d, bd=1e9;
+  if(!p.length){ SFX.deny(); shake(mergeBtn); return; }
+  for(i=0;i<p.length;i++){
+    d=Math.abs(p[i].c-tw.c)+Math.abs(p[i].r-tw.r);
+    if(d<bd){ bd=d; best=p[i]; }
+  }
+  mergeWith(tw,best);
 }
 function startWave(){
   if(G.active||G.over) return;
@@ -479,7 +489,8 @@ function drawTower(tw){
   else if(tw.type==='mortar'){ ctx.beginPath(); ctx.arc(x,y-0.04,0.17,0,6.2832); ctx.stroke(); }
   else { ctx.beginPath(); ctx.moveTo(x,y-0.28); ctx.lineTo(x+0.2,y+0.14); ctx.lineTo(x-0.2,y+0.14); ctx.closePath(); ctx.fill(); }
   ctx.fillStyle='#e9edf1';
-  for(i=0;i<tw.l;i++){ ctx.beginPath(); ctx.arc(x-(tw.l-1)*0.06+i*0.12,y+0.3,0.032,0,6.2832); ctx.fill(); }
+  if(tw.m>0){ ctx.strokeStyle=def.col; ctx.lineWidth=0.035; rr(tw.c+0.1,tw.r+0.1,0.8,0.8,0.18); ctx.stroke(); }
+  for(i=0;i<tw.l;i++){ ctx.beginPath(); ctx.arc(x-(tw.l-1)*0.045+i*0.09,y+0.3,0.03,0,6.2832); ctx.fill(); }
 }
 function draw(){
   var s=cell*dpr, c, r, i, e, f, a, tw;
@@ -507,6 +518,12 @@ function draw(){
     rr(G.sel.c+0.06,G.sel.r+0.06,0.88,0.88,0.16); ctx.stroke();
   }
   for(i=0;i<G.towers.length;i++) drawTower(G.towers[i]);
+  if(G.sel&&tw){
+    var ps=partners(tw), pulse=0.5+0.5*Math.sin(Date.now()/160);
+    ctx.strokeStyle='#f2d9a0'; ctx.lineWidth=0.06; ctx.globalAlpha=0.45+0.55*pulse;
+    for(i=0;i<ps.length;i++){ rr(ps[i].c+0.04,ps[i].r+0.04,0.92,0.92,0.18); ctx.stroke(); }
+    ctx.globalAlpha=1;
+  }
 
   for(i=0;i<G.enemies.length;i++){
     e=G.enemies[i];
@@ -531,13 +548,13 @@ function draw(){
 
 /* ---------- interface ---------- */
 function ui(){
-  var tw=selTower(), i, k, c;
+  var tw=selTower(), i, k;
   set($('sLives'),G.lives); cls($('sLives'),G.lives<=5?'bad':'');
   set($('sCoins'),G.coins); set($('sWave'),G.wave); set($('sBest'),SV.best);
   cls(hintEl,'note'+(!G.sel?' on':'')); cls(buildEl,(G.sel&&!tw)?'on':''); cls(manageEl,tw?'on':'');
   if(!G.sel){
     set($('hintT'),(G.active?'Wave '+G.wave+': ':'Next wave: ')+describe(G.wave));
-    set($('hintS'),G.towers.length?'Tap a free tile to build, or a tower to upgrade it.':'Tap a free tile next to the road to build your first tower.');
+    set($('hintS'),G.towers.length?'Tap a free tile to build, or a tower to merge it with a twin.':'Tap a free tile next to the road to build your first tower.');
   } else if(!tw){
     for(i=0;i<ORDER.length;i++){ k=ORDER[i]; cls(buildBtns[k],'btn '+(G.coins>=T[k].cost?'can':'off')); }
   } else {
@@ -545,10 +562,10 @@ function ui(){
     set($('infoS'),'Damage '+Math.round(dmgOf(tw))+', range '+rangeOf(tw).toFixed(1)+
       (tw.type==='frost'?', slows to '+Math.round(slowOf(tw)*100)+'% speed':'')+
       (tw.type==='mortar'?', blast '+splashOf(tw).toFixed(1):''));
-    c=upCost(tw);
-    if(tw.l>=MAXL){ cls(upBtn,'btn off'); set(upBtn.querySelector('i'),'max'); set(upBtn.querySelector('.d'),'Highest level reached'); }
-    else { cls(upBtn,'btn '+(G.coins>=c?'can':'off')); set(upBtn.querySelector('i'),c); set(upBtn.querySelector('.d'),'Nearly doubles the damage'); }
-    set(sellBtn.querySelector('i'),'+'+Math.floor(tw.spent*0.7));
+    var np=partners(tw).length;
+    cls(mergeBtn,'btn '+(np?'can':'off'));
+    set(mergeBtn.querySelector('i'),tw.l>=MAXM?'max':(np?'x'+np:''));
+    set(mergeBtn.querySelector('.d'),tw.l>=MAXM?'Highest level reached':(np?'Makes one level '+(tw.l+1)+' '+T[tw.type].n+(np>1?'. Or tap a glowing twin to choose':''):'Build a second level '+tw.l+' '+T[tw.type].n+' first'));
   }
   set(goBtn,G.active?'Wave '+G.wave+' running':'Start wave '+G.wave);
   cls(goBtn,'btn'+(G.active?' off':''));
@@ -569,6 +586,8 @@ cv.addEventListener('pointerdown',function(e){
   if(G.over) return;
   var b=cv.getBoundingClientRect();
   var c=Math.floor((e.clientX-b.left)/cell), r=Math.floor((e.clientY-b.top)/cell);
+  var me=selTower(), other=grid[c+','+r];
+  if(me&&other&&partners(me).indexOf(other)>=0){ mergeWith(me,other); return; }
   if(!(c>=0&&c<COLS&&r>=0&&r<ROWS)||ROAD[c+','+r]||(G.sel&&G.sel.c===c&&G.sel.r===r)) G.sel=null;
   else G.sel={c:c,r:r};
   SFX.tab();
@@ -577,8 +596,7 @@ buildEl.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
   build(b.getAttribute('data-t'));
 });
-upBtn.addEventListener('click',upgrade);
-sellBtn.addEventListener('click',sell);
+mergeBtn.addEventListener('click',mergeTap);
 goBtn.addEventListener('click',function(){ if(G.active){ SFX.deny(); return; } startWave(); });
 speedBtn.addEventListener('click',function(){ SV.speed=SV.speed===1?2:1; store(); SFX.tab(); });
 soundBtn.addEventListener('click',function(){ SV.mute=!SV.mute; store(); if(!SV.mute) SFX.build(); });
@@ -622,7 +640,7 @@ if(SV.run){ restore(SV.run); } else { newRun(); }
 resize(); setTimeout(resize,300);
 if(!SV.seen){
   openSheet('<h2>Gatewatch</h2><p>Enemies walk down the road towards your gate. Tap a free tile, then pick a tower to build there. '+
-    'Tap a tower to upgrade or sell it.</p><p>Spark is cheap and quick. Frost slows everything nearby. Mortar hits groups. '+
+    'Towers get stronger by merging: two towers of the same kind and level become one tower of the next level, and a tile becomes free again. Only identical towers merge, and towers cannot be sold, so choose your spots with care.</p><p>Spark is cheap and quick. Frost slows everything nearby. Mortar hits groups. '+
     'Lance shoots far and ignores armor. The panel always tells you what the next wave brings.</p>'+
     '<button class="btn" data-a="start">Start</button>');
 } else if(SV.run&&SV.run.wave>1){ toast('Welcome back. Wave '+G.wave+' is next'); }
