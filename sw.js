@@ -2,7 +2,7 @@
    When you change any game file, raise the version number below so that
    phones fetch the new files. */
 const PREFIX = 'gatewatch-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v6';
 const FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', function (event) {

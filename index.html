@@ -28,17 +28,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #app{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column}
 
 /* top: status only, nothing to press up here */
-#hud{
-  flex:0 0 auto;display:flex;justify-content:space-around;
-  padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;
-}
+#hud{flex:0 0 auto;display:flex;justify-content:space-around;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px}
 .stat{text-align:center;min-width:60px}
 .stat b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;transition:color .3s}
 .stat span{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
 .stat b.bad{color:#e08a8a}
+#tbar{flex:0 0 auto;height:3px;margin:0 16px;background:var(--line);border-radius:2px;overflow:hidden}
+#tbar i{display:block;height:100%;width:0;background:var(--teal)}
 
-/* middle: the map */
-#field{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* middle: the map, pushed down towards the thumb */
+#field{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding-bottom:4px}
 #cv{display:block;touch-action:none}
 #toast{
   position:absolute;left:50%;top:10px;transform:translateX(-50%);
@@ -50,72 +49,63 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* bottom: every control sits within thumb reach */
 #panel{
   flex:0 0 auto;background:var(--bg2);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
-  padding:10px 10px calc(env(safe-area-inset-bottom) + 8px);
+  padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);
 }
-#ctx{height:124px;position:relative}
-#hint,#build,#manage{position:absolute;top:0;right:0;bottom:0;left:0;display:none}
-#hint.on{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 14px}
-#build.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#manage.on{display:flex;flex-direction:column;gap:8px}
-.note{font-size:14px;color:var(--dim);line-height:1.5}
-.note b{display:block;color:var(--text);font-weight:600;font-size:16px;margin-bottom:2px}
+#info{height:40px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 8px}
+.note{font-size:12px;color:var(--dim);line-height:1.35}
+.note b{display:block;color:var(--text);font-weight:600;font-size:15px}
 .btn{
-  border:1px solid var(--line);border-radius:14px;background:var(--card);min-height:58px;
-  padding:8px 12px;text-align:left;transition:transform .08s,opacity .2s,border-color .2s;
+  border:1px solid var(--line);border-radius:14px;background:var(--card);min-height:56px;
+  padding:7px 11px;text-align:left;transition:transform .08s,opacity .2s,border-color .2s;
 }
 .btn:active{transform:scale(.97)}
 .btn.off{opacity:.45}
 .btn.can{border-color:#4d6a62}
 .btn .n{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
 .btn .n i{font-style:normal;color:var(--warm);font-variant-numeric:tabular-nums}
-.btn .d{display:block;font-size:11px;color:var(--dim);margin-top:2px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
-#info{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:0 6px}
-.two{display:flex;gap:8px}
-.two .btn{flex:1 1 0;min-width:0}
-#bar{display:flex;gap:8px;margin-top:8px}
-#bar .btn{text-align:center;min-height:54px;font-size:14px;font-weight:600;flex:1}
-#bar #go{flex:2;background:#2b4a45;border-color:#4d6a62;font-size:16px}
-#bar #go.off{background:var(--card);border-color:var(--line)}
+.btn .d{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowb{display:flex;gap:8px;margin-top:8px}
+.rowb .btn{flex:1 1 0;min-width:0}
+#summon{flex:2 1 0;background:#2b4a45}
+#summon.off{background:var(--card)}
 
 /* sheets slide up from the bottom */
 #overlay{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(10,14,20,.76);display:none;flex-direction:column;justify-content:flex-end;z-index:10}
 #overlay.on{display:flex}
 #sheet{
   background:var(--bg2);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
-  padding:20px 16px calc(env(safe-area-inset-bottom) + 14px);animation:up .28s ease-out;
+  padding:18px 14px calc(env(safe-area-inset-bottom) + 12px);animation:up .28s ease-out;
 }
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
-#sheet h2{margin:0 0 6px;font-size:22px;font-weight:600}
-#sheet p{margin:0 0 10px;font-size:14px;color:var(--dim);line-height:1.5}
-#sheet .btn{width:100%;text-align:center;font-size:16px;font-weight:600;background:#2b4a45;border-color:#4d6a62;margin-top:6px}
+#sheet h2{margin:0 4px 6px;font-size:22px;font-weight:600}
+#sheet p{margin:0 4px 8px;font-size:14px;color:var(--dim);line-height:1.5}
+#sheet .btn{width:100%;margin-top:8px}
+#sheet .rowb .btn{text-align:center;font-weight:600;font-size:14px;margin-top:0}
+#sheet .btn.main{text-align:center;font-size:16px;font-weight:600;background:#2b4a45;border-color:#4d6a62}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud">
-    <div class="stat"><b id="sLives">20</b><span>Lives</span></div>
-    <div class="stat"><b id="sCoins">0</b><span>Coins</span></div>
     <div class="stat"><b id="sWave">1</b><span>Wave</span></div>
-    <div class="stat"><b id="sBest">0</b><span>Best</span></div>
+    <div class="stat"><b id="sLives">20</b><span>Lives</span></div>
+    <div class="stat"><b id="sGold">0</b><span>Gold</span></div>
+    <div class="stat"><b id="sStones">0</b><span>Stones</span></div>
   </div>
+  <div id="tbar"><i id="tfill"></i></div>
   <div id="field"><canvas id="cv"></canvas><div id="toast"></div></div>
   <div id="panel">
-    <div id="ctx">
-      <div id="hint" class="note on"><b id="hintT"></b><span id="hintS"></span></div>
-      <div id="build"></div>
-      <div id="manage">
-        <div id="info" class="note"><b id="infoT"></b><span id="infoS"></span></div>
-        <div class="two">
-          <button class="btn" id="merge"><span class="n"><span>Merge</span><i></i></span><span class="d"></span></button>
-        </div>
-      </div>
+    <div id="info" class="note"><b id="infoT"></b><span id="infoS"></span></div>
+    <div class="rowb">
+      <button class="btn" id="summon"><span class="n"><span>Summon</span><i></i></span><span class="d">Random unit, random tile</span></button>
+      <button class="btn" id="merge"><span class="n"><span>Merge</span><i></i></span><span class="d"></span></button>
     </div>
-    <div id="bar">
-      <button class="btn" id="go">Start wave 1</button>
-      <button class="btn" id="speed">Speed 1x</button>
-      <button class="btn" id="sound">Sound on</button>
+    <div class="rowb">
+      <button class="btn" id="miner"><span class="n"><span>Miner</span><i></i></span><span class="d"></span></button>
+      <button class="btn" id="bounty"><span class="n"><span>Bounty</span><i></i></span><span class="d"></span></button>
+      <button class="btn" id="menu"><span class="n"><span>Upgrades</span><i></i></span><span class="d">Power, luck, sound</span></button>
     </div>
   </div>
   <div id="overlay"><div id="sheet"></div></div>
@@ -126,36 +116,45 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 
 /* ---------- game data ---------- */
-var KEY='gatewatch.v1';
-var COLS=7, ROWS=9, START_COINS=120, START_LIVES=20, MAXM=8;
+var KEY='gatewatch.v2';
+var COLS=7, ROWS=9, START_GOLD=100, START_LIVES=20, GOAL=40;
+var WAVE_TIME=18, PREP=6, MAX_MINERS=8, BOUNTY_WAIT=30;
 /* the road, as tile corners the enemies walk through */
 var PTS=[[1,-1],[1,1],[5,1],[5,3],[1,3],[1,5],[5,5],[5,7],[3,7],[3,9]];
-var ORDER=['spark','frost','mortar','lance'];
-var T={
-  spark:{n:'Spark',cost:50,dmg:8,range:1.7,rate:0.5,col:'#f2d9a0',d:'Fast single shots'},
-  frost:{n:'Frost',cost:70,dmg:3,range:1.6,rate:0.9,col:'#8fc1d9',d:'Slows all in range'},
-  mortar:{n:'Mortar',cost:110,dmg:16,range:2.4,rate:1.6,col:'#d99a7a',d:'Area damage'},
-  lance:{n:'Lance',cost:140,dmg:60,range:3.4,rate:2.2,col:'#b7a6e0',d:'Long range, pierces armor'}
+var RAR=[
+  {n:'Common',col:'#c9d1d9',dmg:10},
+  {n:'Rare',col:'#86b8ad',dmg:32},
+  {n:'Epic',col:'#8fc1d9',dmg:110},
+  {n:'Legendary',col:'#b7a6e0',dmg:400},
+  {n:'Mythic',col:'#f2d9a0',dmg:1500}
+];
+var KINDS=['shot','blast','frost'];
+var KIND={
+  shot:{rate:0.6,range:2.2,mul:1,d:'fast single shots, hunts bosses',
+        names:['Slinger','Archer','Ranger','Stormcaller','Sunlance']},
+  blast:{rate:1.3,range:2.0,mul:1,d:'area damage',
+        names:['Sparkler','Bomber','Cannoneer','Meteor Mage','Starfall']},
+  frost:{rate:1.0,range:1.8,mul:0.3,d:'slows and weakens enemies in range',
+        names:['Snowling','Frost Imp','Ice Witch','Glacier Lord','Winter Crown']}
 };
-var E={
-  walker:{n:'walkers',hp:30,sp:1.0,rw:5,ar:0,r:0.2,col:'#d5dbe2',leak:1},
-  runner:{n:'fast runners',hp:18,sp:1.9,rw:5,ar:0,r:0.15,col:'#86b8ad',leak:1},
-  brute:{n:'armored brutes',hp:110,sp:0.6,rw:12,ar:4,r:0.27,col:'#d98a8a',leak:2},
-  swarm:{n:'a swarm',hp:9,sp:1.3,rw:2,ar:0,r:0.1,col:'#c9b98f',leak:1},
-  boss:{n:'a boss',hp:900,sp:0.45,rw:100,ar:6,r:0.36,col:'#e9edf1',leak:10}
+var SLOW=[0.75,0.68,0.6,0.52,0.45], WEAK=[1.15,1.2,1.25,1.32,1.4];
+var UPS={
+  low:{n:'Common and Rare power',d:'+15% damage per level',base:3,max:30},
+  high:{n:'Epic and above power',d:'+15% damage per level',base:5,max:30},
+  luck:{n:'Summon luck',d:'Better odds for rare units',base:4,max:8}
 };
 
 /* ---------- road geometry ---------- */
 var SEG=[], TOTAL=0, ROAD={};
 (function(){
-  var i,a,b,len,k,dx,dy,x,y;
+  var i,a,b,len,k,dx,dy;
   for(i=0;i<PTS.length-1;i++){
     a=PTS[i]; b=PTS[i+1];
     len=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);
     SEG.push({ax:a[0],ay:a[1],bx:b[0],by:b[1],len:len,start:TOTAL});
     TOTAL+=len;
     dx=Math.sign(b[0]-a[0]); dy=Math.sign(b[1]-a[1]);
-    for(k=0;k<=len;k++){ x=a[0]+dx*k; y=a[1]+dy*k; ROAD[x+','+y]=true; }
+    for(k=0;k<=len;k++) ROAD[(a[0]+dx*k)+','+(a[1]+dy*k)]=true;
   }
 })();
 function place(e){
@@ -169,37 +168,24 @@ function place(e){
     }
   }
 }
+function buildable(c,r){ return c>=0&&c<COLS&&r>=0&&r<ROWS&&!ROAD[c+','+r]; }
 
 /* ---------- formulas ---------- */
-function dmgOf(tw){ return T[tw.type].dmg*Math.pow(1.9,tw.l-1)*(1+0.15*tw.m); }
-function rangeOf(tw){ return T[tw.type].range+0.12*(tw.l-1); }
-function slowOf(tw){ return Math.max(0.25,0.55-0.06*(tw.l-1)); }
-function splashOf(tw){ return 0.95+0.08*(tw.l-1); }
-function hpMul(w){ return Math.pow(1.11,w-1)*(1+0.05*(w-1)); }
-function waveKind(w){
-  if(w%10===0) return 'boss';
-  return ['mixed','walker','brute','swarm','runner'][w%5];
+function uname(u){ return RAR[u.q].n+' '+KIND[u.k].names[u.q]; }
+function dmgOf(u){ return RAR[u.q].dmg*KIND[u.k].mul*(1+0.15*(u.q<=1?G.up.low:G.up.high)); }
+function summonCost(){ return 20+2*G.summons; }
+function minerCost(){ return 40+25*G.miners; }
+function upCost(k){ return UPS[k].base*(G.up[k]+1); }
+function odds(){
+  var l=G.up.luck, r=20+2*l, e=4.5+0.9*l, g=0.5+0.25*l;
+  return [100-r-e-g,r,e,g];
 }
-function makeWave(w){
-  var q=[], k=waveKind(w);
-  function add(t,n,gap){ var i; n=Math.floor(n); for(i=0;i<n;i++) q.push({t:t,gap:gap}); }
-  if(k==='boss'){ add('walker',6+w/2,0.7); add('boss',w/10,3); add('runner',4+w/4,0.5); }
-  else if(k==='walker'){ add('walker',6+w,0.8); }
-  else if(k==='brute'){ add('walker',4+w/2,0.8); add('brute',1+w/3,1.6); }
-  else if(k==='swarm'){ add('swarm',14+w*2,0.22); }
-  else if(k==='runner'){ add('runner',6+w,0.5); }
-  else { add('brute',3+w/3,1.4); add('swarm',10+w,0.25); }
-  return q;
-}
-function describe(w){
-  var k=waveKind(w);
-  if(k==='boss') return 'a boss with escorts';
-  if(k==='walker') return 'walkers';
-  if(k==='brute') return 'walkers and armored brutes';
-  if(k==='swarm') return 'a large swarm';
-  if(k==='runner') return 'fast runners';
-  return 'brutes and a swarm';
-}
+function foeHp(w){ return 16*Math.pow(1.13,w-1)*(1+0.05*(w-1)); }
+function foeCount(w){ return Math.min(30,12+Math.floor(w/2)); }
+function isBoss(w){ return w%10===0; }
+function killGold(w){ return 1+Math.floor(w/8); }
+function bountyGold(){ return 40+25*G.bounty; }
+function bountyStones(){ return 3+G.bounty; }
 
 /* ---------- saving ---------- */
 var SV={best:0,mute:false,speed:1,seen:false,run:null};
@@ -219,36 +205,40 @@ function store(){ try{ localStorage.setItem(KEY,JSON.stringify(SV)); }catch(e){}
 /* ---------- state ---------- */
 var G, grid;
 function newRun(){
-  G={coins:START_COINS,lives:START_LIVES,wave:1,active:false,queue:[],spawnT:0,
-     enemies:[],towers:[],shots:[],fx:[],sel:null,over:false};
+  G={gold:START_GOLD,stones:0,lives:START_LIVES,wave:1,time:0,prep:PREP,queue:0,spawnT:0,gap:1,
+     enemies:[],units:[],fx:[],sel:null,summons:0,miners:0,mg:0,ms:0,bounty:0,bcd:0,
+     up:{low:0,high:0,luck:0},pb:SV.best,won:false,over:false};
   grid={};
 }
-function addTower(c,r,type,l,spent,m){
-  var tw={c:c,r:r,type:type,l:l,m:m||0,cd:0,spent:spent,x:c+0.5,y:r+0.5};
-  G.towers.push(tw); grid[c+','+r]=tw;
-  return tw;
+function addUnit(c,r,k,q){
+  var u={c:c,r:r,k:k,q:q,cd:0,x:c+0.5,y:r+0.5};
+  G.units.push(u); grid[c+','+r]=u;
+  return u;
 }
 function restore(run){
   newRun();
-  var num=function(v,d){ return (typeof v==='number'&&isFinite(v)&&v>=0)?v:d; }, i, t;
-  G.coins=Math.floor(num(run.coins,START_COINS));
-  G.lives=Math.max(1,Math.floor(num(run.lives,START_LIVES)));
-  G.wave=Math.max(1,Math.floor(num(run.wave,1)));
-  if(Array.isArray(run.towers)){
-    for(i=0;i<run.towers.length;i++){
-      t=run.towers[i];
-      if(!t||!T[t.t]) continue;
-      if(!(t.c>=0&&t.c<COLS&&t.r>=0&&t.r<ROWS)) continue;
-      if(t.c%1!==0||t.r%1!==0||ROAD[t.c+','+t.r]||grid[t.c+','+t.r]) continue;
-      addTower(t.c,t.r,t.t,Math.min(MAXM,Math.max(1,Math.floor(num(t.l,1)))),Math.floor(num(t.s,T[t.t].cost)),Math.min(MAXM,Math.floor(num(t.m,0))));
+  var num=function(v,d){ return (typeof v==='number'&&isFinite(v)&&v>=0)?Math.floor(v):d; }, i, t, k;
+  G.gold=num(run.gold,START_GOLD); G.stones=num(run.stones,0);
+  G.lives=Math.max(1,num(run.lives,START_LIVES));
+  G.wave=Math.max(1,num(run.wave,1));
+  G.summons=num(run.n,0); G.miners=Math.min(MAX_MINERS,num(run.miners,0)); G.bounty=num(run.bounty,0);
+  G.won=!!run.won; G.pb=num(run.pb,SV.best);
+  if(run.up){ for(k in UPS) G.up[k]=Math.min(UPS[k].max,num(run.up[k],0)); }
+  if(Array.isArray(run.units)){
+    for(i=0;i<run.units.length;i++){
+      t=run.units[i];
+      if(!t||!KIND[t.k]||!(t.q>=0&&t.q<RAR.length)||t.q%1!==0) continue;
+      if(t.c%1!==0||t.r%1!==0||!buildable(t.c,t.r)||grid[t.c+','+t.r]) continue;
+      addUnit(t.c,t.r,t.k,t.q);
     }
   }
 }
-/* progress is stored between waves, so closing the app never costs more than the running wave */
+/* progress is stored at the start of every wave, so closing the app never costs more than the running wave */
 function snapshot(){
-  if(G.active||G.over) return;
-  SV.run={wave:G.wave,coins:G.coins,lives:G.lives,
-          towers:G.towers.map(function(t){ return {c:t.c,r:t.r,t:t.type,l:t.l,s:t.spent,m:t.m}; })};
+  if(G.over) return;
+  SV.run={wave:G.wave,gold:G.gold,stones:G.stones,lives:G.lives,n:G.summons,miners:G.miners,bounty:G.bounty,won:G.won,pb:G.pb,
+          up:{low:G.up.low,high:G.up.high,luck:G.up.luck},
+          units:G.units.map(function(u){ return {c:u.c,r:u.r,k:u.k,q:u.q}; })};
   store();
 }
 
@@ -284,16 +274,18 @@ function quiet(name,ms){
   lastSfx[name]=now; return false;
 }
 var SFX={
-  spark:function(){ if(!quiet('spark',110)) tone(880,0.05,'sine',0.03); },
-  frost:function(){ if(!quiet('frost',300)) tone(1200,0.14,'sine',0.025,0,700); },
-  mortar:function(){ if(!quiet('mortar',180)) tone(150,0.16,'triangle',0.07,0,70); },
-  lance:function(){ if(!quiet('lance',160)) tone(520,0.12,'triangle',0.05,0,1040); },
-  build:function(){ tone(440,0.09,'triangle',0.09); tone(660,0.13,'triangle',0.09,0.06); },
+  shot:function(){ if(!quiet('shot',130)) tone(880,0.05,'sine',0.025); },
+  blast:function(){ if(!quiet('blast',220)) tone(150,0.16,'triangle',0.06,0,70); },
+  frost:function(){ if(!quiet('frost',400)) tone(1200,0.14,'sine',0.02,0,700); },
+  summon:function(q){ tone(440+q*110,0.09,'triangle',0.09); tone(660+q*165,0.14,'triangle',0.09,0.06); },
+  merge:function(){ tone(523,0.16,'sine',0.09); tone(659,0.16,'sine',0.09,0.08); tone(784,0.26,'sine',0.09,0.16); },
+  move:function(){ tone(392,0.06,'sine',0.06); },
   deny:function(){ tone(170,0.13,'sine',0.09,0,120); },
   tab:function(){ tone(330,0.05,'sine',0.05); },
   leak:function(){ if(!quiet('leak',200)) tone(220,0.25,'sine',0.1,0,110); },
-  go:function(){ tone(392,0.12,'sine',0.08); tone(523,0.18,'sine',0.08,0.1); },
-  clear:function(){ tone(523,0.2,'sine',0.09); tone(659,0.2,'sine',0.09,0.09); tone(784,0.3,'sine',0.09,0.18); },
+  wave:function(){ tone(392,0.1,'sine',0.06); tone(523,0.14,'sine',0.06,0.09); },
+  boss:function(){ tone(110,0.5,'triangle',0.1); tone(104,0.6,'triangle',0.1,0.3); },
+  win:function(){ tone(523,0.3,'sine',0.09); tone(659,0.3,'sine',0.09,0.15); tone(784,0.3,'sine',0.09,0.3); tone(1047,0.8,'sine',0.09,0.45); },
   over:function(){ tone(392,0.5,'sine',0.09); tone(330,0.5,'sine',0.09,0.2); tone(262,0.9,'sine',0.09,0.4); }
 };
 
@@ -302,164 +294,225 @@ function $(id){ return document.getElementById(id); }
 function set(el,t){ t=String(t); if(el.textContent!==t) el.textContent=t; }
 function cls(el,c){ if(el.className!==c) el.className=c; }
 var cv=$('cv'), ctx=cv.getContext('2d'), field=$('field'), toastEl=$('toast'),
-    overlay=$('overlay'), sheet=$('sheet'), buildEl=$('build'), manageEl=$('manage'), hintEl=$('hint'),
-    goBtn=$('go'), speedBtn=$('speed'), soundBtn=$('sound'), mergeBtn=$('merge');
-var buildBtns={};
-(function(){
-  var i,k,b;
-  for(i=0;i<ORDER.length;i++){
-    k=ORDER[i];
-    b=document.createElement('button');
-    b.className='btn'; b.setAttribute('data-t',k);
-    b.innerHTML='<span class="n"><span><span class="dot" style="background:'+T[k].col+'"></span>'+T[k].n+
-                '</span><i>'+T[k].cost+'</i></span><span class="d">'+T[k].d+'</span>';
-    buildEl.appendChild(b); buildBtns[k]=b;
-  }
-})();
+    overlay=$('overlay'), sheet=$('sheet'), summonBtn=$('summon'), mergeBtn=$('merge'),
+    minerBtn=$('miner'), bountyBtn=$('bounty'), menuBtn=$('menu');
 var toastTimer=0;
 function toast(t,ms){
   toastEl.textContent=t; toastEl.className='show';
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){ toastEl.className=''; },ms||2200);
+  toastTimer=setTimeout(function(){ toastEl.className=''; },ms||2000);
 }
 function shake(el){
   if(el.animate) el.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:180});
 }
-
-/* ---------- actions ---------- */
-function selTower(){ return G.sel?grid[G.sel.c+','+G.sel.r]:null; }
-function build(type){
-  if(!G.sel||G.over||selTower()||!T[type]) return;
-  if(G.coins<T[type].cost){ SFX.deny(); shake(buildBtns[type]); return; }
-  G.coins-=T[type].cost;
-  addTower(G.sel.c,G.sel.r,type,1,T[type].cost);
-  SFX.build(); snapshot();
-}
-/* merging is the only upgrade: two towers of the same kind and level become one tower
-   that is a level higher, and every merge adds a lasting damage bonus. */
-function partners(tw){
-  if(!tw||tw.l>=MAXM) return [];
-  return G.towers.filter(function(o){ return o!==tw&&o.type===tw.type&&o.l===tw.l; });
-}
-function mergeWith(tw,o){
-  tw.l++; tw.m=Math.max(tw.m,o.m)+1; tw.spent+=o.spent; tw.cd=0;
-  G.towers.splice(G.towers.indexOf(o),1);
-  delete grid[o.c+','+o.r];
-  line(o.x,o.y,tw.x,tw.y,T[tw.type].col,0.12,0.35);
-  ring(tw.x,tw.y,0.7,T[tw.type].col,0.45);
-  toast(T[tw.type].n+' merged to level '+tw.l);
-  SFX.clear(); snapshot();
-}
-/* the Merge button joins the selected tower with its nearest twin;
-   tapping a glowing twin on the map picks a specific one instead */
-function mergeTap(){
-  var tw=selTower(); if(!tw||G.over) return;
-  var p=partners(tw), i, best=null, d, bd=1e9;
-  if(!p.length){ SFX.deny(); shake(mergeBtn); return; }
-  for(i=0;i<p.length;i++){
-    d=Math.abs(p[i].c-tw.c)+Math.abs(p[i].r-tw.r);
-    if(d<bd){ bd=d; best=p[i]; }
-  }
-  mergeWith(tw,best);
-}
-function startWave(){
-  if(G.active||G.over) return;
-  snapshot();
-  G.queue=makeWave(G.wave); G.spawnT=0.4; G.active=true;
-  SFX.go();
-}
-function spawn(t){
-  var d=E[t], w=G.wave, hp=d.hp*hpMul(w);
-  var e={t:t,hp:hp,max:hp,sp:d.sp,ar:d.ar*(1+0.08*(w-1)),rw:Math.round(d.rw*(1+0.03*(w-1))),
-         d:0,x:0,y:0,slow:0,sf:1,r:d.r,col:d.col,leak:d.leak};
-  place(e); G.enemies.push(e);
-}
-function hit(e,dmg,pierce){ e.hp-=pierce?dmg:Math.max(1,dmg-e.ar); }
 function ring(x,y,r,col,life){ G.fx.push({k:'ring',x:x,y:y,r:r,col:col,life:life,max:life}); }
 function line(x1,y1,x2,y2,col,w,life){ G.fx.push({k:'line',x1:x1,y1:y1,x2:x2,y2:y2,col:col,w:w,life:life,max:life}); }
+
+/* ---------- actions ---------- */
+function freeTiles(){
+  var a=[], c, r;
+  for(c=0;c<COLS;c++) for(r=0;r<ROWS;r++) if(buildable(c,r)&&!grid[c+','+r]) a.push([c,r]);
+  return a;
+}
+function rollRarity(){
+  var o=odds(), x=Math.random()*100, i;
+  for(i=o.length-1;i>0;i--){ x-=o[i]; if(x<0) return i; }
+  return 0;
+}
+function summon(){
+  if(G.over) return;
+  var free=freeTiles(), c=summonCost();
+  if(!free.length){ SFX.deny(); shake(summonBtn); toast('The map is full. Merge two identical units'); return; }
+  if(G.gold<c){ SFX.deny(); shake(summonBtn); return; }
+  G.gold-=c;
+  var t=free[Math.floor(Math.random()*free.length)];
+  /* a fair start: the first unit of a run can always fight alone */
+  var k=G.summons===0?'shot':KINDS[Math.floor(Math.random()*KINDS.length)];
+  var q=G.summons===0?0:rollRarity();
+  G.summons++;
+  var u=addUnit(t[0],t[1],k,q);
+  ring(u.x,u.y,0.7,RAR[q].col,0.45);
+  if(q>=2) toast(uname(u)+' appeared');
+  SFX.summon(q);
+}
+/* only identical units merge: same kind and same rarity. The result is a random unit of the next rarity. */
+function twins(u){
+  if(!u||u.q>=RAR.length-1) return [];
+  return G.units.filter(function(o){ return o!==u&&o.k===u.k&&o.q===u.q; });
+}
+function mergeInto(a,b){
+  G.units.splice(G.units.indexOf(b),1);
+  delete grid[b.c+','+b.r];
+  a.q++; a.k=KINDS[Math.floor(Math.random()*KINDS.length)]; a.cd=0;
+  line(b.x,b.y,a.x,a.y,RAR[a.q].col,0.12,0.35);
+  ring(a.x,a.y,0.8,RAR[a.q].col,0.5);
+  G.sel=null;
+  toast('Merged into '+uname(a));
+  SFX.merge();
+}
+function nearest(u,list){
+  var i, best=null, bd=1e9, d;
+  for(i=0;i<list.length;i++){ d=Math.abs(list[i].c-u.c)+Math.abs(list[i].r-u.r); if(d<bd){ bd=d; best=list[i]; } }
+  return best;
+}
+/* with a unit selected the button merges that unit; otherwise it merges the weakest pair on the map */
+function findPair(){
+  var q, i, u, t;
+  if(G.sel){ t=twins(G.sel); return t.length?[G.sel,nearest(G.sel,t)]:null; }
+  for(q=0;q<RAR.length-1;q++){
+    for(i=0;i<G.units.length;i++){
+      u=G.units[i]; if(u.q!==q) continue;
+      t=twins(u); if(t.length) return [u,nearest(u,t)];
+    }
+  }
+  return null;
+}
+function mergeTap(){
+  if(G.over) return;
+  var p=findPair();
+  if(!p){ SFX.deny(); shake(mergeBtn); return; }
+  mergeInto(p[0],p[1]);
+}
+function moveUnit(u,c,r){
+  delete grid[u.c+','+u.r];
+  u.c=c; u.r=r; u.x=c+0.5; u.y=r+0.5; grid[c+','+r]=u;
+  SFX.move();
+}
+/* miners are a steady income: gold all the time, and a stone now and then */
+function hireMiner(){
+  if(G.over) return;
+  var c=minerCost();
+  if(G.miners>=MAX_MINERS||G.gold<c){ SFX.deny(); shake(minerBtn); return; }
+  G.gold-=c; G.miners++; SFX.summon(1);
+}
+/* a bounty is a tough enemy you call in yourself: risk now, gold and stones if you win */
+function callBounty(){
+  if(G.over) return;
+  if(G.prep>0||G.bcd>0){ SFX.deny(); shake(bountyBtn); return; }
+  var hp=foeHp(G.wave)*10*(1+0.5*G.bounty);
+  var e={hp:hp,max:hp,sp:0.85,d:0,x:0,y:0,slow:0,sf:1,wk:1,big:true,bounty:true,r:0.3,col:'#f2d9a0',
+         gold:bountyGold(),stones:bountyStones(),leak:3};
+  place(e); G.enemies.push(e);
+  G.bounty++; G.bcd=BOUNTY_WAIT;
+  SFX.boss();
+}
+function buyUp(k){
+  var c=upCost(k);
+  if(G.up[k]>=UPS[k].max||G.stones<c){ SFX.deny(); return false; }
+  G.stones-=c; G.up[k]++; SFX.summon(1);
+  return true;
+}
 function gameOver(){
-  G.over=true; G.active=false; G.sel=null;
-  var reached=G.wave-1, record=reached>SV.best;
-  if(record) SV.best=reached;
+  G.over=true; G.sel=null;
+  var reached=G.wave-1, record=reached>G.pb;
+  if(reached>SV.best) SV.best=reached;
   SV.run=null; store();
   SFX.over();
-  openSheet('<h2>The gate has fallen</h2><p>You held for '+reached+' wave'+(reached===1?'':'s')+'. '+
-    (record?'That is a new best.':'Your best is '+SV.best+'.')+'</p><button class="btn" data-a="again">Play again</button>');
+  openSheet('<h2>The gate has fallen</h2><p>You cleared '+reached+' wave'+(reached===1?'':'s')+'. '+
+    (record?'That is a new best.':'Your best is '+SV.best+'.')+'</p><button class="btn main" data-a="again">Play again</button>');
 }
 
 /* ---------- simulation ---------- */
-function fire(tw){
-  var def=T[tw.type], range=rangeOf(tw), r2=range*range, i, e, dx, dy, best=null, any=false, dmg=dmgOf(tw);
+function startWave(){
+  var w=G.wave;
+  G.time=WAVE_TIME; G.queue=foeCount(w); G.gap=10/G.queue; G.spawnT=0;
+  G.bossPending=isBoss(w);
+  snapshot();
+  if(isBoss(w)){ toast('Boss wave',2500); SFX.boss(); } else SFX.wave();
+}
+function spawn(boss){
+  var w=G.wave, hp=foeHp(w)*(boss?25:1);
+  var e={hp:hp,max:hp,sp:boss?0.7:1.15,d:0,x:0,y:0,slow:0,sf:1,wk:1,big:boss,r:boss?0.34:0.17,
+         col:boss?'#e9edf1':'#d98a8a',gold:boss?30+3*w:killGold(w),stones:boss?8:0,leak:boss?5:1};
+  place(e); G.enemies.push(e);
+}
+function hit(e,dmg){ e.hp-=dmg*e.wk; }
+function fire(u){
+  var kd=KIND[u.k], r2=kd.range*kd.range, i, e, dx, dy, d2, best=null, bv=-1e9, v, any=false, dmg=dmgOf(u), col=RAR[u.q].col;
   for(i=0;i<G.enemies.length;i++){
     e=G.enemies[i];
     if(e.hp<=0) continue;
-    dx=e.x-tw.x; dy=e.y-tw.y;
-    if(dx*dx+dy*dy>r2) continue;
+    dx=e.x-u.x; dy=e.y-u.y; d2=dx*dx+dy*dy;
+    if(d2>r2) continue;
     any=true;
-    if(tw.type==='frost'){ hit(e,dmg,false); e.slow=1.6; e.sf=Math.min(e.sf,slowOf(tw)); continue; }
-    if(tw.type==='lance'){ if(!best||e.hp>best.hp) best=e; }
-    else if(!best||e.d>best.d) best=e;
+    if(u.k==='frost'){
+      hit(e,dmg); e.slow=1.5;
+      if(SLOW[u.q]<e.sf) e.sf=SLOW[u.q];
+      if(WEAK[u.q]>e.wk) e.wk=WEAK[u.q];
+      continue;
+    }
+    /* aim at whoever is closest to the gate; single shots prefer bosses and bounties */
+    v=e.d+((u.k==='shot'&&e.big)?1000:0);
+    if(v>bv){ bv=v; best=e; }
   }
   if(!any) return false;
-  if(tw.type==='frost'){ ring(tw.x,tw.y,range,def.col,0.35); SFX.frost(); return true; }
-  if(tw.type==='mortar'){
-    G.shots.push({x:tw.x,y:tw.y,sx:tw.x,sy:tw.y,tx:best.x,ty:best.y,t:0,dur:0.32,dmg:dmg,rad:splashOf(tw)});
-    SFX.mortar(); return true;
+  if(u.k==='frost'){ ring(u.x,u.y,kd.range,col,0.35); SFX.frost(); return true; }
+  if(u.k==='blast'){
+    for(i=0;i<G.enemies.length;i++){
+      e=G.enemies[i]; if(e.hp<=0) continue;
+      dx=e.x-best.x; dy=e.y-best.y;
+      if(dx*dx+dy*dy<=1) hit(e,dmg);
+    }
+    line(u.x,u.y,best.x,best.y,col,0.03,0.12); ring(best.x,best.y,1,col,0.3);
+    SFX.blast(); return true;
   }
-  hit(best,dmg,tw.type==='lance');
-  line(tw.x,tw.y,best.x,best.y,def.col,tw.type==='lance'?0.09:0.045,tw.type==='lance'?0.18:0.08);
-  SFX[tw.type]();
+  hit(best,dmg);
+  line(u.x,u.y,best.x,best.y,col,0.045+0.012*u.q,0.09);
+  SFX.shot();
   return true;
 }
 function update(dt){
-  var i,e,tw,s,dx,dy,j,f;
+  var i, e, u;
   if(G.over) return;
-  if(G.active){
-    G.spawnT-=dt;
-    while(G.queue.length&&G.spawnT<=0){ s=G.queue.shift(); spawn(s.t); G.spawnT+=s.gap; }
+  if(G.bcd>0) G.bcd-=dt;
+  if(G.miners>0){
+    G.mg+=G.miners*dt/1.5; G.ms+=G.miners*dt/14;
+    if(G.mg>=1){ i=Math.floor(G.mg); G.gold+=i; G.mg-=i; }
+    if(G.ms>=1){ i=Math.floor(G.ms); G.stones+=i; G.ms-=i; }
+  }
+  if(G.prep>0){
+    G.prep-=dt;
+    if(G.prep<=0){ G.prep=0; startWave(); }
+  } else {
+    G.time-=dt; G.spawnT-=dt;
+    while(G.queue>0&&G.spawnT<=0){
+      if(G.bossPending){ spawn(true); G.bossPending=false; }
+      spawn(false); G.queue--; G.spawnT+=G.gap;
+    }
   }
   for(i=0;i<G.enemies.length;i++){
     e=G.enemies[i];
-    if(e.slow>0){ e.slow-=dt; if(e.slow<=0) e.sf=1; }
+    if(e.slow>0){ e.slow-=dt; if(e.slow<=0){ e.sf=1; e.wk=1; } }
     e.d+=e.sp*e.sf*dt;
     if(e.d>=TOTAL){ e.hp=0; e.gone=true; G.lives-=e.leak; SFX.leak(); }
     else place(e);
   }
-  for(i=0;i<G.towers.length;i++){
-    tw=G.towers[i];
-    tw.cd-=dt;
-    if(tw.cd<=0){ tw.cd=fire(tw)?T[tw.type].rate:0; }
-  }
-  for(i=G.shots.length-1;i>=0;i--){
-    s=G.shots[i]; s.t+=dt;
-    f=Math.min(1,s.t/s.dur);
-    s.x=s.sx+(s.tx-s.sx)*f; s.y=s.sy+(s.ty-s.sy)*f;
-    if(f>=1){
-      for(j=0;j<G.enemies.length;j++){
-        e=G.enemies[j]; if(e.hp<=0) continue;
-        dx=e.x-s.tx; dy=e.y-s.ty;
-        if(dx*dx+dy*dy<=s.rad*s.rad) hit(e,s.dmg,false);
-      }
-      ring(s.tx,s.ty,s.rad,T.mortar.col,0.3);
-      G.shots.splice(i,1);
-    }
+  for(i=0;i<G.units.length;i++){
+    u=G.units[i]; u.cd-=dt;
+    if(u.cd<=0) u.cd=fire(u)?KIND[u.k].rate:0;
   }
   for(i=G.enemies.length-1;i>=0;i--){
     e=G.enemies[i];
     if(e.hp<=0){
-      if(!e.gone){ G.coins+=e.rw; ring(e.x,e.y,e.r*1.8,e.col,0.25); }
+      if(!e.gone){
+        G.gold+=e.gold; G.stones+=e.stones||0; ring(e.x,e.y,e.r*1.8,e.col,0.25);
+        if(e.big) toast((e.bounty?'Bounty':'Boss')+' defeated. +'+e.gold+' gold, +'+e.stones+' stones');
+      }
       G.enemies.splice(i,1);
     }
   }
   for(i=G.fx.length-1;i>=0;i--){ G.fx[i].life-=dt; if(G.fx[i].life<=0) G.fx.splice(i,1); }
   if(G.lives<=0){ G.lives=0; gameOver(); return; }
-  if(G.active&&!G.queue.length&&!G.enemies.length&&!G.shots.length){
-    var bonus=15+3*G.wave;
-    G.active=false; G.coins+=bonus;
+  if(G.prep<=0&&G.time<=0){
+    G.gold+=10+G.wave;
     if(G.wave>SV.best) SV.best=G.wave;
-    toast('Wave '+G.wave+' cleared. +'+bonus+' coins');
     G.wave++;
-    SFX.clear(); snapshot();
+    if(G.wave===GOAL+1&&!G.won){
+      G.won=true; SFX.win();
+      openSheet('<h2>The gate held</h2><p>You cleared all '+GOAL+' waves. The run goes on for as long as you can hold, and every further wave counts for your best.</p>'+
+        '<button class="btn main" data-a="close">Keep going</button>');
+    }
+    startWave();
   }
 }
 
@@ -467,7 +520,7 @@ function update(dt){
 var cell=40, dpr=1;
 function resize(){
   var f=field.getBoundingClientRect();
-  var c=Math.floor(Math.min(f.width/COLS,f.height/ROWS));
+  var c=Math.floor(Math.min(f.width/COLS,(f.height-4)/ROWS));
   if(!(c>8)) c=40;
   cell=c; dpr=Math.min(3,window.devicePixelRatio||1);
   cv.style.width=(cell*COLS)+'px'; cv.style.height=(cell*ROWS)+'px';
@@ -478,19 +531,16 @@ function rr(x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
-function drawTower(tw){
-  var def=T[tw.type], x=tw.x, y=tw.y, i;
-  ctx.fillStyle='#2a3848'; rr(tw.c+0.1,tw.r+0.1,0.8,0.8,0.18); ctx.fill();
-  ctx.fillStyle=def.col; ctx.strokeStyle=def.col; ctx.lineWidth=0.07;
-  if(tw.type==='spark'){ ctx.beginPath(); ctx.arc(x,y-0.04,0.19,0,6.2832); ctx.fill(); }
-  else if(tw.type==='frost'){
-    ctx.beginPath(); ctx.moveTo(x,y-0.27); ctx.lineTo(x+0.21,y-0.04); ctx.lineTo(x,y+0.19); ctx.lineTo(x-0.21,y-0.04); ctx.closePath(); ctx.fill();
-  }
-  else if(tw.type==='mortar'){ ctx.beginPath(); ctx.arc(x,y-0.04,0.17,0,6.2832); ctx.stroke(); }
-  else { ctx.beginPath(); ctx.moveTo(x,y-0.28); ctx.lineTo(x+0.2,y+0.14); ctx.lineTo(x-0.2,y+0.14); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle='#e9edf1';
-  if(tw.m>0){ ctx.strokeStyle=def.col; ctx.lineWidth=0.035; rr(tw.c+0.1,tw.r+0.1,0.8,0.8,0.18); ctx.stroke(); }
-  for(i=0;i<tw.l;i++){ ctx.beginPath(); ctx.arc(x-(tw.l-1)*0.045+i*0.09,y+0.3,0.03,0,6.2832); ctx.fill(); }
+/* the shape shows the kind, the color shows the rarity */
+function drawUnit(u){
+  var col=RAR[u.q].col, x=u.x, y=u.y-0.04, i;
+  ctx.fillStyle='#2a3848'; rr(u.c+0.08,u.r+0.08,0.84,0.84,0.18); ctx.fill();
+  ctx.strokeStyle=col; ctx.globalAlpha=0.45; ctx.lineWidth=0.03; ctx.stroke(); ctx.globalAlpha=1;
+  ctx.fillStyle=col; ctx.strokeStyle=col;
+  if(u.k==='shot'){ ctx.beginPath(); ctx.moveTo(x,y-0.25); ctx.lineTo(x+0.21,y+0.16); ctx.lineTo(x-0.21,y+0.16); ctx.closePath(); ctx.fill(); }
+  else if(u.k==='blast'){ ctx.lineWidth=0.08; ctx.beginPath(); ctx.arc(x,y,0.17,0,6.2832); ctx.stroke(); ctx.beginPath(); ctx.arc(x,y,0.05,0,6.2832); ctx.fill(); }
+  else { ctx.beginPath(); ctx.moveTo(x,y-0.25); ctx.lineTo(x+0.2,y); ctx.lineTo(x,y+0.25); ctx.lineTo(x-0.2,y); ctx.closePath(); ctx.fill(); }
+  for(i=0;i<=u.q;i++){ ctx.beginPath(); ctx.arc(x-u.q*0.05+i*0.1,u.y+0.31,0.03,0,6.2832); ctx.fill(); }
 }
 function draw(){
   var s=cell*dpr, c, r, i, e, f, a, tw;
@@ -498,45 +548,37 @@ function draw(){
   ctx.clearRect(0,0,COLS,ROWS);
   ctx.fillStyle='#19222d';
   for(c=0;c<COLS;c++) for(r=0;r<ROWS;r++){
-    if(ROAD[c+','+r]) continue;
-    rr(c+0.06,r+0.06,0.88,0.88,0.16); ctx.fill();
+    if(!buildable(c,r)||grid[c+','+r]) continue;
+    rr(c+0.08,r+0.08,0.84,0.84,0.18); ctx.fill();
   }
   ctx.strokeStyle='#263547'; ctx.lineWidth=0.7; ctx.lineJoin='round'; ctx.lineCap='butt';
   ctx.beginPath();
   for(i=0;i<PTS.length;i++){ if(i) ctx.lineTo(PTS[i][0]+0.5,PTS[i][1]+0.5); else ctx.moveTo(PTS[i][0]+0.5,PTS[i][1]+0.5); }
   ctx.stroke();
   ctx.fillStyle='#f2d9a0'; rr(3.12,ROWS-0.14,0.76,0.1,0.05); ctx.fill();
-
+  for(i=0;i<G.units.length;i++) drawUnit(G.units[i]);
   if(G.sel){
-    tw=selTower();
-    if(tw){
-      ctx.beginPath(); ctx.arc(tw.x,tw.y,rangeOf(tw),0,6.2832);
-      ctx.fillStyle='rgba(242,217,160,.06)'; ctx.fill();
-      ctx.strokeStyle='rgba(242,217,160,.35)'; ctx.lineWidth=0.03; ctx.stroke();
-    }
-    ctx.strokeStyle='#f2d9a0'; ctx.lineWidth=0.05;
-    rr(G.sel.c+0.06,G.sel.r+0.06,0.88,0.88,0.16); ctx.stroke();
-  }
-  for(i=0;i<G.towers.length;i++) drawTower(G.towers[i]);
-  if(G.sel&&tw){
-    var ps=partners(tw), pulse=0.5+0.5*Math.sin(Date.now()/160);
-    ctx.strokeStyle='#f2d9a0'; ctx.lineWidth=0.06; ctx.globalAlpha=0.45+0.55*pulse;
-    for(i=0;i<ps.length;i++){ rr(ps[i].c+0.04,ps[i].r+0.04,0.92,0.92,0.18); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(G.sel.x,G.sel.y,KIND[G.sel.k].range,0,6.2832);
+    ctx.fillStyle='rgba(242,217,160,.05)'; ctx.fill();
+    ctx.strokeStyle='rgba(242,217,160,.3)'; ctx.lineWidth=0.03; ctx.stroke();
+    ctx.strokeStyle='#f2d9a0'; ctx.lineWidth=0.06;
+    rr(G.sel.c+0.05,G.sel.r+0.05,0.9,0.9,0.18); ctx.stroke();
+    tw=twins(G.sel);
+    ctx.globalAlpha=0.45+0.55*(0.5+0.5*Math.sin(Date.now()/160));
+    for(i=0;i<tw.length;i++){ rr(tw[i].c+0.05,tw[i].r+0.05,0.9,0.9,0.18); ctx.stroke(); }
     ctx.globalAlpha=1;
   }
-
   for(i=0;i<G.enemies.length;i++){
     e=G.enemies[i];
     ctx.fillStyle=e.col; ctx.beginPath(); ctx.arc(e.x,e.y,e.r,0,6.2832); ctx.fill();
-    if(e.t==='boss'||e.t==='brute'){ ctx.strokeStyle='#141b24'; ctx.lineWidth=0.05; ctx.beginPath(); ctx.arc(e.x,e.y,e.r*0.55,0,6.2832); ctx.stroke(); }
+    if(e.big){ ctx.strokeStyle='#141b24'; ctx.lineWidth=0.05; ctx.beginPath(); ctx.arc(e.x,e.y,e.r*0.55,0,6.2832); ctx.stroke(); }
     if(e.sf<1){ ctx.strokeStyle='#8fc1d9'; ctx.lineWidth=0.04; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+0.04,0,6.2832); ctx.stroke(); }
     if(e.hp<e.max){
-      ctx.fillStyle='rgba(10,14,20,.7)'; ctx.fillRect(e.x-0.22,e.y-e.r-0.13,0.44,0.06);
-      ctx.fillStyle='#86b8ad'; ctx.fillRect(e.x-0.22,e.y-e.r-0.13,0.44*Math.max(0,e.hp/e.max),0.06);
+      a=e.big?0.6:0.36;
+      ctx.fillStyle='rgba(10,14,20,.7)'; ctx.fillRect(e.x-a/2,e.y-e.r-0.12,a,0.06);
+      ctx.fillStyle='#86b8ad'; ctx.fillRect(e.x-a/2,e.y-e.r-0.12,a*Math.max(0,e.hp/e.max),0.06);
     }
   }
-  ctx.fillStyle='#d99a7a';
-  for(i=0;i<G.shots.length;i++){ ctx.beginPath(); ctx.arc(G.shots[i].x,G.shots[i].y,0.08,0,6.2832); ctx.fill(); }
   for(i=0;i<G.fx.length;i++){
     f=G.fx[i]; a=Math.max(0,f.life/f.max);
     ctx.globalAlpha=a*0.8; ctx.strokeStyle=f.col;
@@ -548,37 +590,56 @@ function draw(){
 
 /* ---------- interface ---------- */
 function ui(){
-  var tw=selTower(), i, k;
+  var u=G.sel, c=summonCost(), p=findPair(), mc=minerCost();
+  set($('sWave'),G.wave<=GOAL?G.wave+'/'+GOAL:G.wave);
   set($('sLives'),G.lives); cls($('sLives'),G.lives<=5?'bad':'');
-  set($('sCoins'),G.coins); set($('sWave'),G.wave); set($('sBest'),SV.best);
-  cls(hintEl,'note'+(!G.sel?' on':'')); cls(buildEl,(G.sel&&!tw)?'on':''); cls(manageEl,tw?'on':'');
-  if(!G.sel){
-    set($('hintT'),(G.active?'Wave '+G.wave+': ':'Next wave: ')+describe(G.wave));
-    set($('hintS'),G.towers.length?'Tap a free tile to build, or a tower to merge it with a twin.':'Tap a free tile next to the road to build your first tower.');
-  } else if(!tw){
-    for(i=0;i<ORDER.length;i++){ k=ORDER[i]; cls(buildBtns[k],'btn '+(G.coins>=T[k].cost?'can':'off')); }
+  set($('sGold'),G.gold); set($('sStones'),G.stones);
+  $('tfill').style.width=(G.prep>0?0:Math.max(0,Math.min(100,100*(1-G.time/WAVE_TIME))))+'%';
+  if(u){
+    set($('infoT'),uname(u));
+    set($('infoS'),'Damage '+Math.round(dmgOf(u))+', '+KIND[u.k].d+'. '+
+      (u.q>=RAR.length-1?'Highest rarity.':(twins(u).length?'Tap a glowing twin to merge.':'Tap an empty tile to move it.')));
+  } else if(G.prep>0){
+    set($('infoT'),'Wave '+G.wave+' starts in '+Math.ceil(G.prep));
+    set($('infoS'),'Summon units now. Two identical units merge into a rarer one.');
   } else {
-    set($('infoT'),T[tw.type].n+', level '+tw.l);
-    set($('infoS'),'Damage '+Math.round(dmgOf(tw))+', range '+rangeOf(tw).toFixed(1)+
-      (tw.type==='frost'?', slows to '+Math.round(slowOf(tw)*100)+'% speed':'')+
-      (tw.type==='mortar'?', blast '+splashOf(tw).toFixed(1):''));
-    var np=partners(tw).length;
-    cls(mergeBtn,'btn '+(np?'can':'off'));
-    set(mergeBtn.querySelector('i'),tw.l>=MAXM?'max':(np?'x'+np:''));
-    set(mergeBtn.querySelector('.d'),tw.l>=MAXM?'Highest level reached':(np?'Makes one level '+(tw.l+1)+' '+T[tw.type].n+(np>1?'. Or tap a glowing twin to choose':''):'Build a second level '+tw.l+' '+T[tw.type].n+' first'));
+    set($('infoT'),(isBoss(G.wave)?'Boss wave ':'Wave ')+G.wave+', next in '+Math.max(0,Math.ceil(G.time)));
+    set($('infoS'),'Tap a unit to inspect it, then an empty tile to move it.');
   }
-  set(goBtn,G.active?'Wave '+G.wave+' running':'Start wave '+G.wave);
-  cls(goBtn,'btn'+(G.active?' off':''));
-  set(speedBtn,'Speed '+SV.speed+'x');
-  set(soundBtn,SV.mute?'Sound off':'Sound on');
+  cls(summonBtn,'btn '+(G.gold>=c?'can':'off'));
+  set(summonBtn.querySelector('i'),c);
+  cls(mergeBtn,'btn '+(p?'can':'off'));
+  set(mergeBtn.querySelector('.d'),p?RAR[p[0].q].n+' pair':'No twins');
+  if(G.miners>=MAX_MINERS){ cls(minerBtn,'btn off'); set(minerBtn.querySelector('i'),'max'); }
+  else { cls(minerBtn,'btn '+(G.gold>=mc?'can':'off')); set(minerBtn.querySelector('i'),mc); }
+  set(minerBtn.querySelector('.d'),G.miners?G.miners+' working':'Steady income');
+  if(G.prep>0||G.bcd>0){ cls(bountyBtn,'btn off'); set(bountyBtn.querySelector('i'),G.bcd>0?Math.ceil(G.bcd)+'s':''); }
+  else { cls(bountyBtn,'btn can'); set(bountyBtn.querySelector('i'),''); }
+  set(bountyBtn.querySelector('.d'),'+'+bountyGold()+' gold, +'+bountyStones()+' st.');
+  set(menuBtn.querySelector('i'),(G.stones>=Math.min(upCost('low'),upCost('high'),upCost('luck')))?'!':'');
 }
 function openSheet(html){ sheet.innerHTML=html; overlay.className='on'; }
+function menuSheet(){
+  var o=odds(), h='<h2>Upgrades</h2><p>The game is paused. You have '+G.stones+' stones. Best run: '+SV.best+' waves.<br>Summon odds: '+
+    'Common '+o[0].toFixed(1)+'%, Rare '+o[1].toFixed(1)+'%, Epic '+o[2].toFixed(1)+'%, Legendary '+o[3].toFixed(2)+'%. Mythic units come only from merging.</p>', k, c, max;
+  for(k in UPS){
+    c=upCost(k); max=G.up[k]>=UPS[k].max;
+    h+='<button class="btn '+(max||G.stones<c?'off':'can')+'" data-u="'+k+'"><span class="n"><span>'+UPS[k].n+', level '+G.up[k]+
+       '</span><i>'+(max?'max':c+' stones')+'</i></span><span class="d">'+UPS[k].d+'</span></button>';
+  }
+  h+='<div class="rowb"><button class="btn" data-a="speed">Speed '+SV.speed+'x</button><button class="btn" data-a="sound">'+(SV.mute?'Sound off':'Sound on')+'</button></div>';
+  h+='<button class="btn main" data-a="close">Back to the game</button>';
+  openSheet(h);
+}
 sheet.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
-  var a=b.getAttribute('data-a');
-  if(a==='again'){ newRun(); snapshot(); }
+  var a=b.getAttribute('data-a'), k=b.getAttribute('data-u');
+  if(k&&UPS[k]){ buyUp(k); menuSheet(); return; }
+  if(a==='speed'){ SV.speed=SV.speed===1?2:1; store(); SFX.tab(); menuSheet(); return; }
+  if(a==='sound'){ SV.mute=!SV.mute; store(); if(!SV.mute) SFX.summon(0); menuSheet(); return; }
+  if(a==='again'){ newRun(); }
   if(a==='start'){ SV.seen=true; store(); }
-  SFX.build();
+  SFX.tab();
   overlay.className='';
 });
 cv.addEventListener('pointerdown',function(e){
@@ -586,20 +647,20 @@ cv.addEventListener('pointerdown',function(e){
   if(G.over) return;
   var b=cv.getBoundingClientRect();
   var c=Math.floor((e.clientX-b.left)/cell), r=Math.floor((e.clientY-b.top)/cell);
-  var me=selTower(), other=grid[c+','+r];
-  if(me&&other&&partners(me).indexOf(other)>=0){ mergeWith(me,other); return; }
-  if(!(c>=0&&c<COLS&&r>=0&&r<ROWS)||ROAD[c+','+r]||(G.sel&&G.sel.c===c&&G.sel.r===r)) G.sel=null;
-  else G.sel={c:c,r:r};
-  SFX.tab();
+  if(!buildable(c,r)){ G.sel=null; return; }
+  var u=grid[c+','+r], s=G.sel;
+  if(s){
+    if(u===s){ G.sel=null; SFX.tab(); }
+    else if(u&&twins(s).indexOf(u)>=0){ mergeInto(s,u); }
+    else if(u){ G.sel=u; SFX.tab(); }
+    else { moveUnit(s,c,r); G.sel=null; }
+  } else if(u){ G.sel=u; SFX.tab(); }
 });
-buildEl.addEventListener('click',function(e){
-  var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
-  build(b.getAttribute('data-t'));
-});
+summonBtn.addEventListener('click',summon);
 mergeBtn.addEventListener('click',mergeTap);
-goBtn.addEventListener('click',function(){ if(G.active){ SFX.deny(); return; } startWave(); });
-speedBtn.addEventListener('click',function(){ SV.speed=SV.speed===1?2:1; store(); SFX.tab(); });
-soundBtn.addEventListener('click',function(){ SV.mute=!SV.mute; store(); if(!SV.mute) SFX.build(); });
+minerBtn.addEventListener('click',hireMiner);
+bountyBtn.addEventListener('click',callBounty);
+menuBtn.addEventListener('click',function(){ if(G.over) return; SFX.tab(); menuSheet(); });
 document.addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
 document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
 document.addEventListener('dblclick',function(e){ e.preventDefault(); });
@@ -612,7 +673,7 @@ var last=0;
 function frame(now){
   var dt=Math.min(0.05,(now-last)/1000), i;
   last=now;
-  if(dt>0&&overlay.className!=='on'){ for(i=0;i<SV.speed;i++) update(dt); }
+  if(dt>0){ for(i=0;i<SV.speed;i++){ if(overlay.className!=='on') update(dt); } }
   draw(); ui();
   requestAnimationFrame(frame);
 }
@@ -624,7 +685,7 @@ try{
   ix.fillStyle='#141b24'; ix.fillRect(0,0,180,180);
   ix.strokeStyle='#263547'; ix.lineWidth=26; ix.lineJoin='round';
   ix.beginPath(); ix.moveTo(46,0); ix.lineTo(46,62); ix.lineTo(134,62); ix.lineTo(134,124); ix.lineTo(90,124); ix.lineTo(90,180); ix.stroke();
-  ix.fillStyle='#f2d9a0'; ix.beginPath(); ix.arc(90,93,17,0,Math.PI*2); ix.fill();
+  ix.fillStyle='#f2d9a0'; ix.beginPath(); ix.moveTo(90,74); ix.lineTo(106,104); ix.lineTo(74,104); ix.closePath(); ix.fill();
   ix.fillStyle='#8fc1d9'; ix.beginPath(); ix.arc(46,112,13,0,Math.PI*2); ix.fill();
   ix.fillStyle='#b7a6e0'; ix.beginPath(); ix.arc(134,24,13,0,Math.PI*2); ix.fill();
   $('touchIcon').href=ic.toDataURL('image/png');
@@ -639,10 +700,14 @@ if('serviceWorker' in navigator){
 if(SV.run){ restore(SV.run); } else { newRun(); }
 resize(); setTimeout(resize,300);
 if(!SV.seen){
-  openSheet('<h2>Gatewatch</h2><p>Enemies walk down the road towards your gate. Tap a free tile, then pick a tower to build there. '+
-    'Towers get stronger by merging: two towers of the same kind and level become one tower of the next level, and a tile becomes free again. Only identical towers merge, and towers cannot be sold, so choose your spots with care.</p><p>Spark is cheap and quick. Frost slows everything nearby. Mortar hits groups. '+
-    'Lance shoots far and ignores armor. The panel always tells you what the next wave brings.</p>'+
-    '<button class="btn" data-a="start">Start</button>');
+  openSheet('<h2>Gatewatch</h2><p>Waves arrive on a timer and walk the road to your gate. Hold for '+GOAL+' waves.</p>'+
+    '<p><b>Summon</b> gives a random unit on a random tile. Two identical units, same shape and same color, <b>merge</b> into a random unit of the next rarity: '+
+    '<span class="dot" style="background:'+RAR[0].col+'"></span>Common, <span class="dot" style="background:'+RAR[1].col+'"></span>Rare, '+
+    '<span class="dot" style="background:'+RAR[2].col+'"></span>Epic, <span class="dot" style="background:'+RAR[3].col+'"></span>Legendary, '+
+    '<span class="dot" style="background:'+RAR[4].col+'"></span>Mythic. Triangles shoot fast, rings hit an area, diamonds slow and weaken.</p>'+
+    '<p><b>Miners</b> earn gold and stones over time. A <b>bounty</b> is a tough enemy you call in for a reward. Stones buy <b>upgrades</b>. '+
+    'Tap a unit, then an empty tile, to move it.</p>'+
+    '<button class="btn main" data-a="start">Start</button>');
 } else if(SV.run&&SV.run.wave>1){ toast('Welcome back. Wave '+G.wave+' is next'); }
 requestAnimationFrame(function(now){ last=now; requestAnimationFrame(frame); });
 })();
