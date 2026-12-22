@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn .d{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowb{display:flex;gap:8px;margin-top:8px}
 .rowb .btn{flex:1 1 0;min-width:0}
-#summon{flex:2 1 0;background:#2b4a45}
+#summon{flex:1.25 1 0;background:#2b4a45}
 #summon.off{background:var(--card)}
 
 /* sheets slide up from the bottom */
@@ -105,8 +105,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="panel">
     <div id="info" class="note"><b id="infoT"></b><span id="infoS"></span></div>
     <div class="rowb">
-      <button class="btn" id="summon"><span class="n"><span>Summon</span><i></i></span><span class="d">Random unit, random tile</span></button>
+      <button class="btn" id="summon"><span class="n"><span>Summon</span><i></i></span><span class="d">Random unit</span></button>
       <button class="btn" id="merge"><span class="n"><span id="mergeL">Merge</span><i></i></span><span class="d"></span></button>
+      <button class="btn" id="switch"><span class="n"><span>Switch</span><i></i></span><span class="d"></span></button>
     </div>
     <div class="rowb">
       <button class="btn" id="miner"><span class="n"><span>Miner</span><i></i></span><span class="d"></span></button>
@@ -167,6 +168,8 @@ var FORMS=[
   {n:'Fortune',ch:'F',d:'Units on the eight tiles around it attack 40% faster, and every shot earns 3 gold.'}
 ];
 var SLOW=[0.75,0.7,0.62,0.55,0.45,0.4], JUMPS=[2,3,4,5,6,8];
+/* stones to switch a unit into a random different unit of the same tier */
+var SWITCH=[2,4,8,16,30,40];
 /* upgrades inside a run, paid with stones */
 var UPS={
   low:{n:'Common and Rare power',d:'+15% damage per level',base:3,max:1e9},
@@ -236,7 +239,7 @@ function dmgOf(u){
   return m;
 }
 function rangeOf(u){ return kindOf(u).range+(u.q>=4?0.3:0)+(u.q===5&&u.form===1?1:0); }
-function minerCost(){ return 30+5*G.miners; }
+function minerCost(){ return 15+3*G.miners; }
 function upCost(k){ return UPS[k].base*(G.up[k]+1); }
 function famCost(i){ return 3+2*SV.fam[i]; }
 function odds(){
@@ -248,7 +251,9 @@ function foeHp(w){ return 16*Math.pow(1.17,w-1)*(1+0.05*(w-1))*stageMul(G.stage)
 function foeCount(w){ return Math.min(30,12+Math.floor(w/2)); }
 function isBoss(w){ return w%10===0; }
 function killGold(w){ return 1+Math.floor(w/8); }
-function bountyStones(){ return 3+G.bounty; }
+function bountyStones(){ return Math.min(40,10+2*G.bounty); }
+function bountyGold(){ return 40+25*G.bounty; }
+function switchCost(u){ return SWITCH[u.q]; }
 function clearReward(s){ return s>SV.cleared?8+4*s:2+s; }
 function skillText(u){
   var k=LINES[u.line].k, d=fmt(dmgOf(u)), s;
@@ -363,7 +368,7 @@ function set(el,t){ t=String(t); if(el.textContent!==t) el.textContent=t; }
 function cls(el,c){ if(el.className!==c) el.className=c; }
 var cv=$('cv'), ctx=cv.getContext('2d'), field=$('field'), toastEl=$('toast'),
     overlay=$('overlay'), sheet=$('sheet'), summonBtn=$('summon'), mergeBtn=$('merge'),
-    minerBtn=$('miner'), bountyBtn=$('bounty'), menuBtn=$('menu');
+    minerBtn=$('miner'), bountyBtn=$('bounty'), menuBtn=$('menu'), switchBtn=$('switch');
 var toastTimer=0;
 function toast(t,ms){
   toastEl.textContent=t; toastEl.className='show';
@@ -428,6 +433,20 @@ function ascend(u,form){
   SFX.god();
   return true;
 }
+/* switching rerolls the family: the unit stays in its tier but becomes one of the six others */
+function switchUnit(){
+  var u=G.sel;
+  if(G.over||G.idle) return;
+  if(!u){ SFX.deny(); shake(switchBtn); toast('Tap a unit first'); return; }
+  var c=switchCost(u), ln;
+  if(G.stones<c){ SFX.deny(); shake(switchBtn); return; }
+  G.stones-=c;
+  do{ ln=Math.floor(Math.random()*LINES.length); }while(ln===u.line);
+  u.line=ln; u.cd=0;
+  ring(u.x,u.y,0.7,RAR[u.q].col,0.45);
+  toast('Switched to '+uname(u));
+  SFX.summon(u.q);
+}
 function nearest(u,list){
   var i, best=null, bd=1e9, d;
   for(i=0;i<list.length;i++){ d=Math.abs(list[i].c-u.c)+Math.abs(list[i].r-u.r); if(d<bd){ bd=d; best=list[i]; } }
@@ -456,19 +475,19 @@ function moveUnit(u,c,r){
   u.c=c; u.r=r; u.x=c+0.5; u.y=r+0.5; grid[c+','+r]=u;
   SFX.move();
 }
-/* miners are a steady income: gold all the time, and every five miners also dig up stones */
+/* miners are a steady income: every miner earns gold and digs up stones */
 function hireMiner(){
   if(G.over||G.idle) return;
   var c=minerCost();
   if(G.miners>=MAX_MINERS||G.gold<c){ SFX.deny(); shake(minerBtn); return; }
   G.gold-=c; G.miners++; SFX.summon(1);
 }
-/* a bounty is a tough enemy you call in yourself: risk now, stones if you win */
+/* a bounty is a tough enemy you call in yourself: risk now, gold and stones if you win */
 function callBounty(){
   if(G.over||G.idle) return;
   if(G.prep>0||G.bcd>0){ SFX.deny(); shake(bountyBtn); return; }
-  var hp=foeHp(G.wave)*10*(1+0.5*G.bounty);
-  var e=foe(hp,0.85,0.3,'#f2d9a0',0,bountyStones(),3);
+  var hp=foeHp(G.wave)*10;   /* as tough as the current wave, never tougher for calling it often */
+  var e=foe(hp,0.85,0.3,'#f2d9a0',bountyGold(),bountyStones(),3);
   e.big=true; e.bounty=true;
   G.bounty++; G.bcd=BOUNTY_WAIT;
   SFX.boss();
@@ -609,7 +628,7 @@ function update(dt){
   if(G.over||G.idle) return;
   if(G.bcd>0) G.bcd-=dt;
   if(G.miners>0){
-    G.mg+=G.miners*dt/4; G.ms+=Math.floor(G.miners/5)*dt/12;
+    G.mg+=G.miners*dt/4; G.ms+=G.miners*dt/10;
     if(G.mg>=1){ i=Math.floor(G.mg); G.gold+=i; G.mg-=i; }
     if(G.ms>=1){ i=Math.floor(G.ms); G.stones+=i; G.ms-=i; }
   }
@@ -642,7 +661,7 @@ function update(dt){
     if(e.hp<=0){
       if(!e.gone){
         G.gold+=e.gold; G.stones+=e.stones; ring(e.x,e.y,e.r*1.8,e.col,0.25);
-        if(e.bounty) toast('Bounty defeated. +'+e.stones+' stones');
+        if(e.bounty) toast('Bounty defeated. +'+e.gold+' gold, +'+e.stones+' stones');
         else if(e.big) toast('Boss defeated. +'+e.gold+' gold, +'+e.stones+' stones');
       }
       G.enemies.splice(i,1);
@@ -762,7 +781,7 @@ function ui(){
   $('tfill').style.width=(G.prep>0?0:Math.max(0,Math.min(100,100*(1-G.time/WAVE_TIME))))+'%';
   if(u){
     set($('infoT'),uname(u)+', '+RAR[u.q].n);
-    set($('infoS'),skillText(u)+' '+(god?'Press Ascend to make it Supreme.':(twins(u).length?'Tap a glowing twin to merge.':'Tap an empty tile to move it.')));
+    set($('infoS'),skillText(u)+' '+(god?'Ascend makes it Supreme.':(twins(u).length?'Tap a glowing twin to merge.':'Tap an empty tile to move it.')));
   } else if(G.prep>0){
     set($('infoT'),'Stage '+G.stage+': wave '+G.wave+' starts in '+Math.ceil(G.prep));
     set($('infoS'),'Summon units now. Two identical units merge into the next tier of their family.');
@@ -778,18 +797,20 @@ function ui(){
   if(god){
     set($('mergeL'),'Ascend'); set(mergeBtn.querySelector('i'),ASCEND_COST);
     cls(mergeBtn,'btn '+(G.stones>=ASCEND_COST?'can':'off'));
-    set(mergeBtn.querySelector('.d'),'Stones, 1 of 3 forms');
+    set(mergeBtn.querySelector('.d'),'1 of 3 forms');
   } else {
     set($('mergeL'),'Merge'); set(mergeBtn.querySelector('i'),'');
     cls(mergeBtn,'btn '+(p?'can':'off'));
     set(mergeBtn.querySelector('.d'),p?'2 x '+uname(p[0]):'No twins');
   }
+  if(u){ cls(switchBtn,'btn '+(G.stones>=switchCost(u)?'can':'off')); set(switchBtn.querySelector('i'),switchCost(u)); set(switchBtn.querySelector('.d'),'Stones, new unit'); }
+  else { cls(switchBtn,'btn off'); set(switchBtn.querySelector('i'),''); set(switchBtn.querySelector('.d'),'Tap a unit'); }
   if(G.miners>=MAX_MINERS){ cls(minerBtn,'btn off'); set(minerBtn.querySelector('i'),'max'); }
   else { cls(minerBtn,'btn '+(G.gold>=mc?'can':'off')); set(minerBtn.querySelector('i'),mc); }
   set(minerBtn.querySelector('.d'),G.miners+' of '+MAX_MINERS);
   if(G.prep>0||G.bcd>0){ cls(bountyBtn,'btn off'); set(bountyBtn.querySelector('i'),G.bcd>0?Math.ceil(G.bcd)+'s':''); }
   else { cls(bountyBtn,'btn can'); set(bountyBtn.querySelector('i'),''); }
-  set(bountyBtn.querySelector('.d'),'+'+bountyStones()+' stones');
+  set(bountyBtn.querySelector('.d'),'+'+bountyGold()+' g, +'+bountyStones()+' st.');
   set(menuBtn.querySelector('i'),(G.stones>=Math.min(upCost('low'),upCost('mid'),upCost('high')))?'!':'');
 }
 function openSheet(html){ sheet.innerHTML=html; overlay.className='on'; sheet.scrollTop=0; }
@@ -889,6 +910,7 @@ cv.addEventListener('pointerdown',function(e){
 });
 summonBtn.addEventListener('click',summon);
 mergeBtn.addEventListener('click',mergeTap);
+switchBtn.addEventListener('click',switchUnit);
 minerBtn.addEventListener('click',hireMiner);
 bountyBtn.addEventListener('click',callBounty);
 menuBtn.addEventListener('click',function(){ if(G.over||G.idle) return; SFX.tab(); menuSheet(); });
@@ -938,8 +960,8 @@ if(!SV.seen){
     'unit in every tier: '+tiers()+'.</p>'+
     '<p>Two identical units <b>merge</b> into the next tier of their family. Two identical Legendaries become their Demon God, '+
     'and a Demon God can ascend into one of three Supreme Demon Gods.</p>'+
-    '<p><b>Miners</b> earn gold, and every five of them dig up stones. A <b>bounty</b> is a tough enemy you call in for stones. '+
-    'Stones pay for upgrades during a run and for ascending.</p>'+
+    '<p><b>Miners</b> earn gold and stones. A <b>bounty</b> is a tough enemy you call in for gold and stones. '+
+    'Stones pay for upgrades, for ascending, and for <b>switching</b> a unit into a different one of the same tier.</p>'+
     '<p>Beating a stage earns <b>crystals</b> for lasting unit upgrades and opens the next, harder stage.</p>'+
     '<button class="btn main" data-a="start">Continue</button>');
 } else if(!SV.run){ homeSheet(); }
